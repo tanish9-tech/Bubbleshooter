@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1a0533">
+  <title>Bubble Shooter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  
+<div id="app-container">
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="screen">
+    <div class="spinner"></div>
+    <h2>Loading...</h2>
+  </div>
+
+  <!-- Main Menu Screen -->
+  <div id="menu-screen" class="screen hidden">
+    <h1>🫧 BUBBLE<br>SHOOTER 🫧</h1>
+    <button class="btn btn-play">▶ PLAY GAME</button>
+    <button class="btn btn-leaderboard">📊 LEADERBOARD</button>
+    <button class="btn btn-settings">⚙ SETTINGS</button>
+    <button class="btn btn-help">❓ HOW TO PLAY</button>
+    
+    <div class="menu-stats">
+      <p>🏆 Your Best: <span id="menu-best-score">0</span></p>
+      <p>🎮 Games Played: <span id="menu-games-played">0</span></p>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen hidden">
+    <div class="game-hud">
+      <div>LVL: <span id="hud-level">1</span></div>
+      <div>SCORE: <span id="hud-score">0</span> / <span id="hud-target">0</span></div>
+      <div>SHOTS: <span id="hud-shots">0</span></div>
+      <div>DROP IN: <span id="hud-drops">0</span></div>
+      <button class="btn-pause" style="background:none;border:none;color:white;font-size:1.5rem;cursor:pointer;">⚙</button>
+    </div>
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>⏸ PAUSED</h2>
+      <button class="btn btn-resume">▶ RESUME</button>
+      <button class="btn btn-restart">🔄 RESTART</button>
+      <button class="btn btn-menu">🏠 MAIN MENU</button>
+      <div class="setting-group" style="margin:20px auto;">
+         <label>🔊 SFX</label>
+         <input type="range" class="sfx-slider" min="0" max="100">
+      </div>
+      <div class="setting-group" style="margin:20px auto;">
+         <label>🎵 Music</label>
+         <input type="range" class="music-slider" min="0" max="100">
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="overlay-content">
+        <h2 id="go-title">GAME OVER! 💥</h2>
+        <div id="go-player-name" style="color: var(--text-secondary); margin-top: -10px; margin-bottom: 20px; font-size: 1.1rem;"></div>
+        <p>Score: <span id="go-score"></span></p>
+        <p>Best: <span id="go-best"></span></p>
+        <div id="go-new-best" style="color:var(--accent); font-weight:bold; margin-top:5px; display:none;">NEW BEST! 🏆</div>
+        
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+           <button class="btn btn-retry" style="margin:0; width:auto; font-size:1rem; padding: 10px 20px;">RETRY</button>
+           <button class="btn btn-menu" style="margin:0; width:auto; font-size:1rem; padding: 10px 20px;">MENU</button>
+        </div>
+    </div>
+  </div>
+
+  <!-- Level Complete Overlay -->
+  <div id="levelcomplete-overlay" class="overlay hidden">
+    <div class="overlay-content">
+       <h2>⭐ LEVEL COMPLETE! ⭐</h2>
+       <div class="stars-container">
+           <span id="star-1" class="star">★</span>
+           <span id="star-2" class="star">★</span>
+           <span id="star-3" class="star">★</span>
+       </div>
+       <p>Level <span id="lc-level"></span> Cleared!</p>
+       <p style="color:var(--success)">Score: <span id="lc-score"></span></p>
+       <p style="color:var(--accent)">Bonus: <span id="lc-bonus"></span></p>
+       <br>
+       <button class="btn btn-next-level">NEXT LEVEL →</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard Screen -->
+  <div id="leaderboard-screen" class="screen hidden">
+     <h2>📊 LEADERBOARD</h2>
+     <div id="leaderboard-list" class="leaderboard-container"></div>
+     <button class="btn btn-back">🏠 BACK</button>
+  </div>
+
+  <!-- Settings Screen -->
+  <div id="settings-screen" class="screen hidden">
+    <h2>⚙ SETTINGS</h2>
+    <div class="setting-group" style="margin:20px auto;">
+       <label>📛 Player Name</label>
+       <input type="text" id="settings-name-input" placeholder="Your Name" maxlength="20" style="width:100%; padding: 10px; border-radius: 8px; background: rgba(15,23,42,0.6); color: white; border: 1px solid var(--ui-glass-border)">
+    </div>
+    <div class="setting-group" style="margin:20px auto;">
+       <label>🔊 Sound FX</label>
+       <input type="range" class="sfx-slider" min="0" max="100">
+    </div>
+    <div class="setting-group" style="margin:20px auto;">
+       <label>🎵 Music</label>
+       <input type="range" class="music-slider" min="0" max="100">
+    </div>
+    <div class="setting-group" style="margin:20px auto; display:flex; align-items:center; gap:10px;">
+       <label style="margin:0;">📳 Vibration</label>
+       <input type="checkbox" id="vib-toggle" style="width:20px;height:20px;">
+    </div>
+    <br>
+    <button class="btn btn-back">🏠 BACK</button>
+  </div>
+
+  <!-- How To Play Screen -->
+  <div id="howtoplay-screen" class="screen hidden">
+    <h2>❓ HOW TO PLAY</h2>
+    <div class="how-to-card">
+       <p>🎯 Aim by touching/moving in the game area.</p>
+       <p>👆 Release/Click to shoot.</p>
+       <p>🫧 Match 3 or more of the same color to POP!</p>
+       <p>⬇️ Disconnected bubbles fall for BONUS points.</p>
+       <p>⚠️ Don't let bubbles hit the red line.</p>
+    </div>
+    <button class="btn btn-back">🏠 BACK</button>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">Saved!</div>
+
+</div>
+
+<!-- Scripts -->
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/bubble.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/shooter.js"></script>
+<script src="js/collision.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/leaderboard.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
